@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阿斯汤加 · 练习打卡</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Kaiti SC", "STKaiti", "KaiTi", "Microsoft YaHei", serif;
+    background: #f6f1e6;
+    min-height: 100vh;
+    color: #5c4a33;
+    padding: 20px;
+  }
+  .mandala-bg {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 130vmin; height: 130vmin; opacity: 0.05; z-index: 0; pointer-events: none;
+    animation: spin 120s linear infinite;
+  }
+  .mandala-corner {
+    position: fixed; top: 24px; right: 30px; width: 150px; height: 150px;
+    opacity: 0.12; z-index: 0; pointer-events: none;
+    animation: spin 60s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .wrap { max-width: 980px; margin: 0 auto; position: relative; z-index: 1; }
+  header { text-align: center; margin-bottom: 18px; }
+  header h1 { font-size: 38px; letter-spacing: 8px; color: #6b5638; }
+  header .slogan { color: #a08a68; font-size: 15px; letter-spacing: 4px; margin-top: 6px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #fffdf7; border-radius: 18px; padding: 22px;
+    box-shadow: 0 4px 18px rgba(139, 111, 74, 0.12);
+    border: 1px solid #eadfca;
+  }
+  .panel h2 { font-size: 20px; color: #6b5638; margin-bottom: 14px; letter-spacing: 2px; display: flex; align-items: center; gap: 8px; }
+  .panel h2::after { content: ''; flex: 1; height: 1px; background: #eadfca; }
+
+  /* 打卡按钮 */
+  .checkin-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cbtn {
+    flex: 1; min-width: 130px; border: 1px solid #d8c9a8; background: #fbf6ea;
+    border-radius: 14px; padding: 16px 10px; cursor: pointer; text-align: center;
+    font-family: inherit; color: #6b5638; transition: all 0.15s;
+  }
+  .cbtn:hover { background: #f3e8d2; transform: translateY(-2px); }
+  .cbtn .ic { font-size: 30px; display: block; margin-bottom: 6px; }
+  .cbtn .tt { font-size: 17px; letter-spacing: 2px; }
+  .cbtn.done { background: #eef2df; border-color: #b9c89a; }
+  .cbtn.done .tt::after { content: ' ✓'; color: #7a9b52; }
+  .home-input { display: flex; gap: 10px; margin-top: 6px; align-items: center; }
+  .home-input input {
+    flex: 1; padding: 12px; font-size: 17px; border: 1px solid #d8c9a8; border-radius: 12px;
+    background: #fbf6ea; outline: none; font-family: inherit; color: #5c4a33;
+  }
+  .home-input button {
+    padding: 12px 24px; border: none; border-radius: 12px; cursor: pointer;
+    background: #8a6f4d; color: #fff; font-size: 17px; font-family: inherit; letter-spacing: 2px;
+  }
+  .small-btn {
+    border: 1px solid #d8c9a8; background: #fbf6ea; border-radius: 12px;
+    padding: 10px 20px; cursor: pointer; font-family: inherit; font-size: 15px;
+    color: #6b5638; letter-spacing: 2px;
+  }
+  .small-btn:hover { background: #f3e8d2; }
+  .date-pick { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 15px; color: #8a7654; }
+  .date-pick select {
+    flex: 1; padding: 10px; font-size: 16px; border: 1px solid #d8c9a8; border-radius: 12px;
+    background: #fbf6ea; outline: none; font-family: inherit; color: #5c4a33;
+  }
+  .today-status { margin-top: 12px; font-size: 15px; color: #a08a68; min-height: 24px; }
+
+  /* 统计 */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat {
+    background: #fbf6ea; border-radius: 14px; padding: 16px; text-align: center;
+    border: 1px solid #eadfca;
+  }
+  .stat .num { font-size: 32px; font-weight: bold; color: #6b5638; }
+  .stat .lb { font-size: 14px; color: #a08a68; letter-spacing: 2px; margin-top: 4px; }
+
+  /* 日历 */
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cal-head .month { font-size: 20px; letter-spacing: 2px; color: #6b5638; }
+  .cal-head button {
+    border: 1px solid #d8c9a8; background: #fbf6ea; border-radius: 10px;
+    padding: 6px 16px; cursor: pointer; font-family: inherit; font-size: 16px; color: #6b5638;
+  }
+  .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; color: #a08a68; font-size: 14px; margin-bottom: 6px; }
+  .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .day {
+    min-height: 64px; border-radius: 10px; background: #fbf6ea; border: 1px solid #efe6d2;
+    padding: 4px; cursor: pointer; position: relative; transition: transform 0.1s;
+  }
+  .day:hover { transform: scale(1.04); }
+  .day.other { opacity: 0.3; }
+  .day.today { border: 2px solid #b98a4f; }
+  .day .d { font-size: 15px; color: #8a7654; }
+  .day .marks { font-size: 13px; line-height: 1.3; margin-top: 2px; }
+  .day .m { display: inline-block; margin-right: 2px; }
+
+  /* 弹窗 */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(60,45,25,0.35); z-index: 20; align-items: center; justify-content: center; }
+  .overlay.show { display: flex; }
+  .modal { background: #fffdf7; border-radius: 18px; padding: 26px 30px; max-width: 400px; width: 90%; text-align: center; }
+  .modal h3 { color: #6b5638; font-size: 20px; margin-bottom: 12px; letter-spacing: 2px; }
+  .modal .detail { text-align: left; font-size: 16px; line-height: 2; margin-bottom: 16px; color: #5c4a33; }
+  .modal button {
+    border: none; border-radius: 12px; padding: 10px 22px; cursor: pointer;
+    font-family: inherit; font-size: 16px; margin: 0 6px; color: #fff; letter-spacing: 2px;
+  }
+  .modal .del { background: #c65d4a; }
+  .modal .close { background: #8a6f4d; }
+  .foot { text-align: center; margin-top: 16px; font-size: 13px; color: #b3a184; letter-spacing: 2px; }
+
+  /* 手机适配 */
+  @media (max-width: 560px) {
+    body { padding: 10px; }
+    header h1 { font-size: 25px; letter-spacing: 4px; }
+    header .slogan { font-size: 13px; letter-spacing: 2px; }
+    .grid { gap: 12px; }
+    .panel { padding: 14px 12px; border-radius: 14px; }
+    .panel h2 { font-size: 17px; }
+    .cbtn { min-width: 0; padding: 12px 4px; }
+    .cbtn .ic { font-size: 24px; }
+    .cbtn .tt { font-size: 15px; letter-spacing: 1px; }
+    .home-input input { font-size: 15px; padding: 10px; }
+    .home-input button { font-size: 15px; padding: 10px 16px; }
+    .stats { gap: 8px; }
+    .stat { padding: 10px 6px; }
+    .stat .num { font-size: 24px; }
+    .stat .lb { font-size: 12px; letter-spacing: 1px; }
+    .cal-head .month { font-size: 17px; }
+    .cal-head button { padding: 5px 10px; font-size: 14px; }
+    .cal-week { font-size: 12px; }
+    .cal-days { gap: 3px; }
+    .day { min-height: 44px; padding: 2px; border-radius: 8px; }
+    .day .d { font-size: 12px; }
+    .day .marks { font-size: 10px; }
+    .date-pick { font-size: 14px; }
+    .date-pick select { font-size: 15px; padding: 8px; }
+    .small-btn { font-size: 14px; padding: 8px 14px; }
+    .mandala-corner { width: 90px; height: 90px; top: 8px; right: 8px; }
+    .mandala-bg { width: 140vmax; height: 140vmax; }
+  }
+</style>
+</head>
+<body>
+  <div class="mandala-bg" id="mandalaBg"></div>
+  <div class="mandala-corner" id="mandalaCorner"></div>
+
+  <div class="wrap">
+    <header>
+      <h1>阿 斯 汤 加 · 练 习 打 卡</h1>
+      <div class="slogan">— 一吸一呼，皆是修行 —</div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h2>🧘 今日打卡</h2>
+          <div class="date-pick">
+            <span>补打卡日期：</span>
+            <select id="daySelect" onchange="onDayChange()"></select>
+          </div>
+          <div class="checkin-btns">
+            <button class="cbtn" id="btnM" onclick="toggle('morning')">
+              <span class="ic">🌅</span><span class="tt">萨纳坦 · 早课</span>
+            </button>
+            <button class="cbtn" id="btnE" onclick="toggle('evening')">
+              <span class="ic">🌙</span><span class="tt">萨纳坦 · 晚课</span>
+            </button>
+          </div>
+          <div class="home-input">
+            <input type="number" id="homeMin" placeholder="在家练习时长（分钟）" min="1">
+            <button onclick="addHome()">在家打卡</button>
+          </div>
+          <div class="today-status" id="todayStatus"></div>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <h2>📊 练习统计</h2>
+          <div class="stats">
+            <div class="stat"><div class="num" id="stMorning">0</div><div class="lb">萨纳坦 · 早课（次）</div></div>
+            <div class="stat"><div class="num" id="stEvening">0</div><div class="lb">萨纳坦 · 晚课（次）</div></div>
+            <div class="stat"><div class="num" id="stHomeCnt">0</div><div class="lb">在家打卡（次）</div></div>
+            <div class="stat"><div class="num" id="stHomeMin">0</div><div class="lb">在家总时长（分钟）</div></div>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:10px; justify-content:center;">
+            <button class="small-btn" onclick="exportData()">⬇ 导出备份</button>
+            <button class="small-btn" onclick="document.getElementById('importFile').click()">⬆ 导入备份</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(this)">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🗓️ 练习日历</h2>
+        <div class="cal-head">
+          <button onclick="changeMonth(-1)">◀ 上月</button>
+          <div class="month" id="monthLabel"></div>
+          <button onclick="changeMonth(1)">下月 ▶</button>
+        </div>
+        <div class="cal-week">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="cal-days" id="calDays"></div>
+      </div>
+    </div>
+
+    <div class="foot">Namaste 🙏 每天的练习都算数</div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h3 id="modalTitle">练习详情</h3>
+      <div class="detail" id="modalDetail"></div>
+      <button class="del" id="btnDelete" onclick="deleteDay()">删除该天记录</button>
+      <button class="close" onclick="closeModal()">关闭</button>
+    </div>
+  </div>
+
+<script>
+  const KEY = 'ashtanga_records_v1';
+  let records = {};   // { 'YYYY-MM-DD': { morning:true, evening:true, homeMinutes: 45 } }
+  let viewDate = new Date();
+  let selectedDay = null;
+  let checkinDate = todayKey();
+
+  const WEEK_CN = ['日', '一', '二', '三', '四', '五', '六'];
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function keyOf(date) {
+    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function load() {
+    try { records = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { records = {}; }
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(records)); }
+
+  function fillDaySelect() {
+    const sel = document.getElementById('daySelect');
+    const now = new Date();
+    const cur = checkinDate;
+    sel.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const k = keyOf(d);
+      let label = (d.getMonth() + 1) + '-' + pad(d.getDate()) + ' 周' + WEEK_CN[d.getDay()];
+      if (i === 0) label = '今天（' + label + '）';
+      else if (i === 1) label = '昨天（' + label + '）';
+      const opt = document.createElement('option');
+      opt.value = k; opt.textContent = label;
+      if (k === cur) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  }
+  function onDayChange() {
+    checkinDate = document.getElementById('daySelect').value;
+    refreshStatus();
+  }
+
+  function getDay(k) {
+    if (!records[k]) records[k] = {};
+    return records[k];
+  }
+
+  function toggle(kind) {
+    const k = checkinDate;
+    const d = getDay(k);
+    d[kind] = !d[kind];
+    if (!d.morning && !d.evening && !d.homeMinutes) delete records[k];
+    save(); refresh();
+  }
+  function addHome() {
+    const v = parseInt(document.getElementById('homeMin').value);
+    if (!v || v <= 0) { alert('请输入时长（分钟）'); return; }
+    const k = checkinDate;
+    const d = getDay(k);
+    d.homeMinutes = (d.homeMinutes || 0) + v;
+    save();
+    document.getElementById('homeMin').value = '';
+    refresh();
+  }
+
+  function stats() {
+    let m = 0, e = 0, hc = 0, hm = 0;
+    Object.values(records).forEach(r => {
+      if (r.morning) m++;
+      if (r.evening) e++;
+      if (r.homeMinutes) { hc++; hm += r.homeMinutes; }
+    });
+    return { m, e, hc, hm };
+  }
+
+  function refresh() {
+    fillDaySelect();
+    refreshStatus();
+    const s = stats();
+    document.getElementById('stMorning').textContent = s.m;
+    document.getElementById('stEvening').textContent = s.e;
+    document.getElementById('stHomeCnt').textContent = s.hc;
+    document.getElementById('stHomeMin').textContent = s.hm;
+    renderCalendar();
+  }
+  function refreshStatus() {
+    const k = checkinDate;
+    const t = records[k] || {};
+    document.getElementById('btnM').classList.toggle('done', !!t.morning);
+    document.getElementById('btnE').classList.toggle('done', !!t.evening);
+    const parts = [];
+    if (t.morning) parts.push('早课 ✓');
+    if (t.evening) parts.push('晚课 ✓');
+    if (t.homeMinutes) parts.push('在家 ' + t.homeMinutes + ' 分钟');
+    document.getElementById('todayStatus').textContent =
+      (k === todayKey() ? '今日' : k) + '：' + (parts.length ? parts.join('，') : '还未打卡');
+  }
+
+  function renderCalendar() {
+    const y = viewDate.getFullYear(), m = viewDate.getMonth();
+    document.getElementById('monthLabel').textContent = y + ' 年 ' + (m + 1) + ' 月';
+    const first = new Date(y, m, 1);
+    let startDow = (first.getDay() + 6) % 7; // 周一=0
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const box = document.getElementById('calDays');
+    box.innerHTML = '';
+    for (let i = 0; i < startDow; i++) {
+      const d = document.createElement('div'); d.className = 'day other'; box.appendChild(d);
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = y + '-' + pad(m + 1) + '-' + pad(d);
+      const rec = records[key];
+      const el = document.createElement('div');
+      el.className = 'day' + (key === todayKey() ? ' today' : '');
+      const dn = document.createElement('div'); dn.className = 'd'; dn.textContent = d;
+      el.appendChild(dn);
+      if (rec) {
+        const marks = document.createElement('div');
+        marks.className = 'marks';
+        if (rec.morning) { const sp = document.createElement('span'); sp.className = 'm'; sp.textContent = '🌅'; marks.appendChild(sp); }
+        if (rec.evening) { const sp = document.createElement('span'); sp.className = 'm'; sp.textContent = '🌙'; marks.appendChild(sp); }
+        if (rec.homeMinutes) { const sp = document.createElement('span'); sp.className = 'm'; sp.textContent = '🏠'; marks.appendChild(sp); }
+        el.appendChild(marks);
+      }
+      el.onclick = () => openDay(key);
+      box.appendChild(el);
+    }
+  }
+
+  function changeMonth(delta) {
+    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
+    renderCalendar();
+  }
+
+  function openDay(key) {
+    selectedDay = key;
+    const r = records[key];
+    document.getElementById('modalTitle').textContent = key + ' 练习详情';
+    let html = '';
+    if (!r || (!r.morning && !r.evening && !r.homeMinutes)) {
+      html = '这一天没有练习记录。';
+    } else {
+      if (r.morning) html += '🌅 萨纳坦 · 早课<br>';
+      if (r.evening) html += '🌙 萨纳坦 · 晚课<br>';
+      if (r.homeMinutes) html += '🏠 在家练习 ' + r.homeMinutes + ' 分钟<br>';
+    }
+    document.getElementById('modalDetail').innerHTML = html;
+    document.getElementById('btnDelete').style.display = (r && (r.morning || r.evening || r.homeMinutes)) ? 'inline-block' : 'none';
+    document.getElementById('overlay').classList.add('show');
+  }
+  function closeModal() { document.getElementById('overlay').classList.remove('show'); }
+  function deleteDay() {
+    if (selectedDay) { delete records[selectedDay]; save(); closeModal(); refresh(); }
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const d = new Date();
+    a.download = '阿斯汤加打卡备份_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+    a.click();
+  }
+  function importData(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (typeof data !== 'object' || data === null) throw new Error('bad');
+        records = data;
+        save();
+        refresh();
+        alert('导入成功！');
+      } catch (err) {
+        alert('文件格式不正确，请选择导出的备份文件');
+      }
+    };
+    reader.readAsText(file);
+    input.value = '';
+  }
+
+  // 曼陀罗 SVG
+  function mandala(container, color) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '-100 -100 200 200');
+    svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
+    const g = document.createElementNS(svgNS, 'g');
+    g.setAttribute('fill', 'none'); g.setAttribute('stroke', color); g.setAttribute('stroke-width', '1.2');
+    // 外圈点环
+    for (let i = 0; i < 24; i++) {
+      const c = document.createElementNS(svgNS, 'circle');
+      c.setAttribute('cx', '0'); c.setAttribute('cy', '-92'); c.setAttribute('r', '2.6');
+      c.setAttribute('transform', 'rotate(' + (i * 15) + ')');
+      g.appendChild(c);
+    }
+    // 三层花瓣
+    for (let layer = 0; layer < 3; layer++) {
+      const r = 40 + layer * 22;
+      const n = 8 + layer * 4;
+      const petal = document.createElementNS(svgNS, 'path');
+      const w = 14 - layer * 3;
+      petal.setAttribute('d', 'M0 -' + (r + 14) + ' Q' + w + ' -' + r + ' 0 -' + (r - 12) + ' Q-' + w + ' -' + r + ' 0 -' + (r + 14) + ' Z');
+      petal.setAttribute('stroke-width', '1');
+      for (let i = 0; i < n; i++) {
+        const u = document.createElementNS(svgNS, 'use');
+        u.setAttribute('href', '#' + 'petal' + layer);
+        u.setAttribute('transform', 'rotate(' + (i * 360 / n) + ')');
+        g.appendChild(u);
+      }
+      const defs = document.createElementNS(svgNS, 'defs');
+      petal.setAttribute('id', 'petal' + layer);
+      defs.appendChild(petal);
+      svg.appendChild(defs);
+    }
+    // 中心圆
+    const cc = document.createElementNS(svgNS, 'circle');
+    cc.setAttribute('cx', '0'); cc.setAttribute('cy', '0'); cc.setAttribute('r', '8');
+    cc.setAttribute('fill', color);
+    g.appendChild(cc);
+    svg.appendChild(g);
+    container.appendChild(svg);
+  }
+  mandala(document.getElementById('mandalaBg'), '#8a6f4d');
+  mandala(document.getElementById('mandalaCorner'), '#8a6f4d');
+
+  load();
+  refresh();
+</script>
+</body>
+</html>
